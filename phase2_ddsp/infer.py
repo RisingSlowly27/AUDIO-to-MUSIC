@@ -36,6 +36,7 @@ def convert_voice_to_instrument(
     device_override: str = "auto",
     volume_scale: float = 0.95,
     harmonic_only: bool = True,
+    is_plucked: bool = False,
 ) -> Path:
     """
     Run voice-to-instrument conversion.
@@ -153,8 +154,39 @@ def convert_voice_to_instrument(
             audio_length=audio_len,
         )
 
-    # Pure harmonic synthesis completely eliminates all background radio hiss/noise artifacts
-    if harmonic_only:
+    if is_plucked:
+        # Acoustic Guitar / Plucked String Engine:
+        # 1. Extract harmonic tone and filtered noise component (pick attack & body resonance)
+        harm_raw = controls["harmonic_audio"][0].cpu().numpy()
+        noise_raw = controls["noise_audio"][0].cpu().numpy()
+
+        # 2. Detect note onsets from the source input audio
+        import librosa
+        onsets = librosa.onset.onset_detect(
+            y=preprocessed.audio,
+            sr=sr,
+            hop_length=160,
+            backtrack=True,
+            wait=int(0.12 * sr / 160),
+            delta=0.20,
+        )
+
+        n_samples = len(preprocessed.audio)
+        pluck_env = np.ones(n_samples, dtype=np.float32) * 0.15  # Baseline sustain floor
+
+        for ons_frame in onsets:
+            ons_sample = min(n_samples - 1, int(ons_frame * 160))
+            decay_samples = int(sr * 0.42)  # 420ms natural plucked string decay
+            end = min(n_samples, ons_sample + decay_samples)
+            if end > ons_sample:
+                t = np.linspace(0.0, 1.0, end - ons_sample)
+                decay_curve = np.exp(-3.5 * t).astype(np.float32)
+                pluck_env[ons_sample:end] = np.maximum(pluck_env[ons_sample:end], decay_curve)
+
+        # 3. Dynamic Pluck Synthesis:
+        # Combine harmonic body resonance shaped by pluck decay + transient pick attack
+        synth_audio = (harm_raw * (0.20 + 0.80 * pluck_env)) + (noise_raw * (0.40 + 1.60 * pluck_env))
+    elif harmonic_only:
         synth_audio = controls["harmonic_audio"][0].cpu().numpy()
     else:
         synth_audio = synth_audio_tensor[0].cpu().numpy()

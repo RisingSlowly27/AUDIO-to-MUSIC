@@ -160,7 +160,8 @@ def process_audio_file(
             output_audio_path=synth_wav_path,
             octave_shift=octave_shift,
             device_override="cpu",
-            harmonic_only=True,
+            harmonic_only=False,
+            is_plucked=True,
         )
     else:
         synth_audio = synthesize_verification_tone(
