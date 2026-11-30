@@ -1,0 +1,39 @@
+# Data archives and heavy dataset shards (15+ GB)
+data/
+*.tar.gz
+*.tgz
+*.zip
+*.pt.tmp
+
+# Web session generated audio/plot outputs
+output/
+test_scratch/
+test_log/
+test_pull/
+output_flute_test_*.wav
+output_trumpet_test_*.wav
+
+# Redundant latest checkpoints (keep best_model.pt)
+checkpoints/*/latest_checkpoint.pt
+
+# Python bytecode & environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+.pytest_cache/
+
+# Kaggle credentials & tokens
+.kaggle/
+kaggle.json
+access_token
+
+# OS metadata & editor configs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

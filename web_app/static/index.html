@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice-to-Musical-Instrument Studio | DDSP</title>
+    <link rel="stylesheet" href="/static/style.css?v=2.6">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="brand-badge">Phase 1 Feature Extraction & Verification</div>
+            <h1>Voice-to-Musical-Instrument Studio</h1>
+            <p class="subtitle">
+                Record your humming or singing directly in your browser. We extract frame-level pitch (<span style="color:#06b6d4;">pYIN</span>), dynamics (<span style="color:#f97316;">RMS/dB</span>), and synthesize an instant verification tone so you can verify the melody by ear.
+            </p>
+        </header>
+
+        <!-- Studio Control & Recorder Card -->
+        <div class="card">
+            <div class="card-title">
+                <span>🎙️</span>
+                <span>Vocal Input & Recorder</span>
+            </div>
+
+            <div class="record-box">
+                <div class="mic-btn-wrapper">
+                    <button id="micBtn" class="mic-btn" title="Click to Record">
+                        <span id="micIcon">🎤</span>
+                    </button>
+                </div>
+
+                <div id="recTimer" class="rec-timer">00:00</div>
+                <div id="recStatus" class="rec-status">Click microphone to start recording your humming</div>
+
+                <!-- Live audio visualizer canvas -->
+                <canvas id="visualizerCanvas" class="visualizer-canvas" width="600" height="60"></canvas>
+
+                <!-- Alternative actions -->
+                <div class="secondary-actions">
+                    <input type="file" id="fileInput" accept="audio/*" style="display: none;">
+                    <button id="uploadBtn" class="btn btn-secondary">
+                        <span>📁</span> Upload Audio File
+                    </button>
+                    <button id="sampleBtn" class="btn btn-sample">
+                        <span>✨</span> Test with Sample Humming (C4 - A4)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pipeline Options -->
+            <div class="options-grid">
+                <div class="option-group">
+                    <label for="synthWave">Synthesizer Engine / Instrument</label>
+                    <select id="synthWave">
+                        <option value="violin" selected>🎻 Solo Violin (DDSP Neural Synthesizer)</option>
+                        <option value="flute">🪈 Concert Flute (DDSP Neural Synthesizer)</option>
+                        <option value="trumpet">🎺 Solo Trumpet (DDSP Neural Synthesizer)</option>
+                        <option value="triangle">Triangle Wave (Phase 1 Baseline)</option>
+                        <option value="sine">Pure Sine Wave</option>
+                    </select>
+                </div>
+
+                <div class="option-group">
+                    <label for="octaveShift">Octave Shift (Pitch Transpose)</label>
+                    <select id="octaveShift">
+                        <option value="-2">-2 Octaves (Very Deep)</option>
+                        <option value="-1">-1 Octave (Lower / Warm)</option>
+                        <option value="0" selected>0 (Original Voice Pitch)</option>
+                        <option value="1">+1 Octave (Higher / Flute & Violin)</option>
+                        <option value="2">+2 Octaves (Very High / Soprano)</option>
+                    </select>
+                </div>
+
+                <div class="option-group">
+                    <label for="pitchRange">Vocal Pitch Preset</label>
+                    <select id="pitchRange">
+                        <option value="all" selected>Full Vocal (65 Hz - 1100 Hz / C2 - C6)</option>
+                        <option value="male">Low / Male (65 Hz - 500 Hz / C2 - B4)</option>
+                        <option value="female">High / Female (130 Hz - 1100 Hz / C3 - C6)</option>
+                    </select>
+                </div>
+
+                <div class="option-group">
+                    <label for="silenceTrim">Silence Trim Sensitivity</label>
+                    <select id="silenceTrim">
+                        <option value="30" selected>Normal (30 dB below peak)</option>
+                        <option value="20">Strict (20 dB below peak)</option>
+                        <option value="40">Permissive (40 dB below peak)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Inline Quick Re-generate button (shown after first recording) -->
+            <div id="regenBar" style="margin-top: 18px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.08); display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                <div style="font-size: 0.9rem; color: #94a3b8;">
+                    💡 Changed Octave Shift or Instrument? Click to re-synthesize without re-recording:
+                </div>
+                <button id="regenInlineBtn" class="action-btn" style="background: linear-gradient(135deg, #8b5cf6, #ec4899); border: none; font-weight: 700; color: white; padding: 10px 20px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                    <span>⚡</span> Re-Generate on Same Audio
+                </button>
+            </div>
+        </div>
+
+        <!-- Processing Spinner -->
+        <div id="spinnerBox" class="card spinner-box">
+            <div class="spinner"></div>
+            <div id="spinnerText" style="font-weight: 600; color: #cbd5e1;">Preprocessing audio & extracting pitch with pYIN...</div>
+        </div>
+
+        <!-- Results Card -->
+        <div id="resultsCard" class="card results-container">
+            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+                <div class="card-title" style="margin: 0;">
+                    <span>🎧</span>
+                    <span>Auditory Verification Studio</span>
+                </div>
+                <button id="regenCardBtn" class="action-btn" style="background: linear-gradient(135deg, #8b5cf6, #ec4899); border: none; font-weight: 700; color: white; padding: 9px 18px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px;" title="Re-run synthesis with your new Octave Shift or Instrument">
+                    <span>⚡</span> Re-Generate on Same Audio
+                </button>
+            </div>
+
+            <!-- Side-by-Side Audio Players -->
+            <div class="compare-grid">
+                <div class="player-card">
+                    <div class="player-header">
+                        <div class="player-title">
+                            <span>🗣️</span> Original Recording
+                        </div>
+                        <span class="player-badge badge-voice">16 kHz Mono</span>
+                    </div>
+                    <audio id="audioOrig" controls></audio>
+                </div>
+
+                <div class="player-card">
+                    <div class="player-header">
+                        <div class="player-title">
+                            <span>🎹</span> Synthesized Verification Tone
+                        </div>
+                        <span class="player-badge badge-synth">Pitch & RMS Driven</span>
+                    </div>
+                    <audio id="audioSynth" controls></audio>
+                </div>
+            </div>
+
+            <!-- Synchronized A/B Playback Bar -->
+            <div class="sync-bar">
+                <button id="syncPlayBtn" class="btn btn-sync">
+                    <span>▶️</span> Play Both Synchronized (By-Ear Comparison)
+                </button>
+                <span style="font-size: 0.88rem; color: #a7f3d0;">
+                    Listen carefully to hear if the synthesized melody and volume track your voice faithfully!
+                </span>
+            </div>
+
+            <!-- Extracted Metrics Cards -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Detected Pitch Range</div>
+                    <div id="metricPitch" class="metric-val">-</div>
+                    <div id="metricNotes" class="metric-sub">-</div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-label">Voicing Confidence</div>
+                    <div id="metricVoicing" class="metric-val">-</div>
+                    <div id="metricFrames" class="metric-sub">-</div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-label">Trimmed Duration</div>
+                    <div id="metricDuration" class="metric-val">-</div>
+                    <div id="metricOrigDur" class="metric-sub">-</div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-label">Time Resolution</div>
+                    <div class="metric-val">10 ms</div>
+                    <div class="metric-sub">100 frames / sec</div>
+                </div>
+            </div>
+
+            <!-- Visualization Dashboard Plot -->
+            <div class="plot-box">
+                <div class="card-title" style="margin-top: 10px;">
+                    <span>📊</span>
+                    <span>Feature Extraction Dashboard (Waveform, Pitch & Notes, Loudness)</span>
+                </div>
+                <img id="plotImg" class="plot-img" src="" alt="Verification Plot Dashboard">
+            </div>
+
+            <!-- Downloads Row -->
+            <div class="downloads-row">
+                <a id="downloadSynthWav" class="btn btn-secondary" download>
+                    <span>💾</span> Download Synth Tone (.wav)
+                </a>
+                <a id="downloadCleanWav" class="btn btn-secondary" download>
+                    <span>🎙️</span> Download 16k Audio (.wav)
+                </a>
+                <a id="downloadCsv" class="btn btn-secondary" download>
+                    <span>📈</span> Download CSV Features
+                </a>
+                <a id="downloadJson" class="btn btn-secondary" download>
+                    <span>📋</span> Download JSON Features
+                </a>
+                <a id="downloadPlot" class="btn btn-secondary" download>
+                    <span>🖼️</span> Download Plot (.png)
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/recorder.js?v=2.6"></script>
+    <script src="/static/app.js?v=2.6"></script>
+</body>
+</html>
