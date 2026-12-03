@@ -28,7 +28,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const audioOrig = document.getElementById('audioOrig');
     const audioSynth = document.getElementById('audioSynth');
-    const syncPlayBtn = document.getElementById('syncPlayBtn');
 
     const metricPitch = document.getElementById('metricPitch');
     const metricNotes = document.getElementById('metricNotes');
@@ -45,7 +44,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let timerInterval = null;
     let recordingStartTime = 0;
     let animationFrameId = null;
-    let isBothPlaying = false;
 
     // -------------------------------------------------------------
     // Microphone Recording Handler
@@ -322,30 +320,6 @@ document.addEventListener('DOMContentLoaded', () => {
         onOptionChanged();
     });
     octaveShift.addEventListener('change', onOptionChanged);
-
-    // -------------------------------------------------------------
-    // Synchronized Audio Playback
-    // -------------------------------------------------------------
-    syncPlayBtn.addEventListener('click', () => {
-        if (!isBothPlaying) {
-            audioOrig.currentTime = 0;
-            audioSynth.currentTime = 0;
-            audioOrig.play();
-            audioSynth.play();
-            syncPlayBtn.innerHTML = '<span>⏸️</span> Pause Both';
-            isBothPlaying = true;
-        } else {
-            audioOrig.pause();
-            audioSynth.pause();
-            syncPlayBtn.innerHTML = '<span>▶️</span> Play Both Synchronized (By-Ear Comparison)';
-            isBothPlaying = false;
-        }
-    });
-
-    audioOrig.addEventListener('ended', () => {
-        isBothPlaying = false;
-        syncPlayBtn.innerHTML = '<span>▶️</span> Play Both Synchronized (By-Ear Comparison)';
-    });
 
     function showLoading(msg) {
         spinnerText.textContent = msg || 'Processing audio...';
