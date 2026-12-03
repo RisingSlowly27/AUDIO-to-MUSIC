@@ -35,11 +35,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const metricFrames = document.getElementById('metricFrames');
 
     const plotImg = document.getElementById('plotImg');
-    const downloadSynthWav = document.getElementById('downloadSynthWav');
-    const downloadCleanWav = document.getElementById('downloadCleanWav');
-    const downloadCsv = document.getElementById('downloadCsv');
-    const downloadJson = document.getElementById('downloadJson');
-    const downloadPlot = document.getElementById('downloadPlot');
 
     let timerInterval = null;
     let recordingStartTime = 0;
@@ -220,22 +215,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Plot
         plotImg.src = u.plot_image + `?t=${Date.now()}`;
-
-        // Download Links
-        downloadSynthWav.href = u.synth_audio;
-        downloadSynthWav.download = `${data.session_id}_verification_synth.wav`;
-
-        downloadCleanWav.href = u.preprocessed_audio;
-        downloadCleanWav.download = `${data.session_id}_preprocessed_16k.wav`;
-
-        downloadCsv.href = u.features_csv;
-        downloadCsv.download = `${data.session_id}_features.csv`;
-
-        downloadJson.href = u.features_json;
-        downloadJson.download = `${data.session_id}_features.json`;
-
-        downloadPlot.href = u.plot_image;
-        downloadPlot.download = `${data.session_id}_plot.png`;
 
         // Save current session for instant re-generation
         currentSessionId = data.session_id;

@@ -13,11 +13,7 @@
     <div class="container">
         <!-- Header -->
         <header>
-            <div class="brand-badge">Phase 1 Feature Extraction & Verification</div>
             <h1>Voice-to-Musical-Instrument Studio</h1>
-            <p class="subtitle">
-                Record your humming or singing directly in your browser. We extract frame-level pitch (<span style="color:#06b6d4;">pYIN</span>), dynamics (<span style="color:#f97316;">RMS/dB</span>), and synthesize an instant verification tone so you can verify the melody by ear.
-            </p>
         </header>
 
         <!-- Studio Control & Recorder Card -->
@@ -73,10 +69,7 @@
             </div>
 
             <!-- Inline Quick Re-generate button (shown after first recording) -->
-            <div id="regenBar" style="margin-top: 18px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.08); display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-                <div style="font-size: 0.9rem; color: #94a3b8;">
-                    💡 Changed Octave Shift or Instrument? Click to re-synthesize without re-recording:
-                </div>
+            <div id="regenBar" style="margin-top: 18px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.08); display: none; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px;">
                 <button id="regenInlineBtn" class="action-btn" style="background: linear-gradient(135deg, #8b5cf6, #ec4899); border: none; font-weight: 700; color: white; padding: 10px 20px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px;">
                     <span>⚡</span> Re-Generate on Same Audio
                 </button>
@@ -142,30 +135,11 @@
                 </div>
                 <img id="plotImg" class="plot-img" src="" alt="Verification Plot Dashboard">
             </div>
-
-            <!-- Downloads Row -->
-            <div class="downloads-row">
-                <a id="downloadSynthWav" class="btn btn-secondary" download>
-                    <span>💾</span> Download Synth Tone (.wav)
-                </a>
-                <a id="downloadCleanWav" class="btn btn-secondary" download>
-                    <span>🎙️</span> Download 16k Audio (.wav)
-                </a>
-                <a id="downloadCsv" class="btn btn-secondary" download>
-                    <span>📈</span> Download CSV Features
-                </a>
-                <a id="downloadJson" class="btn btn-secondary" download>
-                    <span>📋</span> Download JSON Features
-                </a>
-                <a id="downloadPlot" class="btn btn-secondary" download>
-                    <span>🖼️</span> Download Plot (.png)
-                </a>
-            </div>
         </div>
     </div>
 
     <!-- Scripts -->
-    <script src="/static/recorder.js?v=3.0"></script>
-    <script src="/static/app.js?v=3.0"></script>
+    <script src="/static/recorder.js?v=3.1"></script>
+    <script src="/static/app.js?v=3.1"></script>
 </body>
 </html>
