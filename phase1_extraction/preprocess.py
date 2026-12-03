@@ -25,6 +25,49 @@ class PreprocessResult:
     file_path: Path               # Resolved path of source file
 
 
+def _decode_audio_with_pyav(path: Path, target_sr: int) -> Tuple[np.ndarray, int, int, float]:
+    """Decode arbitrary audio/container formats (.aac, .m4a, .opus, .mp4, .wma, etc.) via PyAV."""
+    import av
+
+    chunks = []
+    orig_sr = target_sr
+    orig_duration = 0.0
+
+    with av.open(str(path)) as container:
+        audio_streams = [s for s in container.streams if s.type == "audio"]
+        if not audio_streams:
+            raise ValueError(f"No audio stream found in file: {path.name}")
+
+        stream = audio_streams[0]
+        orig_sr = int(stream.rate or target_sr)
+        if stream.duration is not None and stream.time_base is not None:
+            orig_duration = float(stream.duration * stream.time_base)
+        elif container.duration is not None:
+            orig_duration = float(container.duration) / 1_000_000.0
+
+        resampler = av.audio.resampler.AudioResampler(
+            format="flt",
+            layout="mono",
+            rate=target_sr,
+        )
+
+        for frame in container.decode(stream):
+            for out_frame in resampler.resample(frame):
+                chunks.append(out_frame.to_ndarray().reshape(-1))
+
+        # Flush buffered samples
+        for out_frame in resampler.resample(None):
+            chunks.append(out_frame.to_ndarray().reshape(-1))
+
+    if not chunks:
+        raise ValueError(f"Decoded 0 audio samples from: {path.name}")
+
+    y = np.concatenate(chunks).astype(np.float32)
+    if orig_duration <= 0.0:
+        orig_duration = float(len(y)) / float(target_sr)
+    return y, target_sr, orig_sr, orig_duration
+
+
 def load_and_preprocess_audio(
     audio_path: Union[str, Path],
     target_sr: int = 16000,
@@ -62,18 +105,15 @@ def load_and_preprocess_audio(
     if not path.is_file():
         raise FileNotFoundError(f"Audio file not found: {path}")
 
-    # Inspect original sample rate and duration without full resampled load first
+    # Inspect original sample rate & decode via soundfile/librosa, falling back to PyAV for .aac/.m4a/.opus/.mp4/etc.
     try:
         orig_info = sf.info(str(path))
         orig_sr = orig_info.samplerate
         orig_duration = orig_info.duration
+        y, sr = librosa.load(str(path), sr=target_sr, mono=True)
     except Exception:
-        # Fallback if soundfile info fails (e.g. for certain mp3/ogg streams)
-        orig_sr = target_sr
-        orig_duration = 0.0
+        y, sr, orig_sr, orig_duration = _decode_audio_with_pyav(path, target_sr)
 
-    # librosa.load converts to mono by default (averaging channels) and resamples to target_sr
-    y, sr = librosa.load(str(path), sr=target_sr, mono=True)
     if orig_duration == 0.0:
         orig_duration = float(len(y)) / float(sr)
 

@@ -232,7 +232,7 @@ async def analyze_audio(req: AnalyzeRequest):
         if len(audio_bytes) < 100:
             raise HTTPException(status_code=400, detail="Audio file too short or empty.")
 
-        ext = Path(req.filename or "recording.wav").suffix or ".wav"
+        ext = (Path(req.filename or "recording.wav").suffix or ".wav").lower()
         input_path = OUTPUT_WEB_DIR / f"{session_id}_input{ext}"
         input_path.write_bytes(audio_bytes)
 
