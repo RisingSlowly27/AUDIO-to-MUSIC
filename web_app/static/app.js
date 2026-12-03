@@ -13,7 +13,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const fileInput = document.getElementById('fileInput');
     const uploadBtn = document.getElementById('uploadBtn');
-    const sampleBtn = document.getElementById('sampleBtn');
 
     const synthWave = document.getElementById('synthWave');
     const octaveShift = document.getElementById('octaveShift');
@@ -156,26 +155,6 @@ document.addEventListener('DOMContentLoaded', () => {
         recStatus.textContent = `Processing file: ${file.name}...`;
         await processAudioBlob(file, file.name);
         fileInput.value = '';
-    });
-
-    // -------------------------------------------------------------
-    // Sample Audio Handler
-    // -------------------------------------------------------------
-    sampleBtn.addEventListener('click', async () => {
-        showLoading('Loading synthetic humming sample (C4 to A4) and extracting features...');
-        try {
-            const wave = synthWave.value;
-            const shift = octaveShift ? octaveShift.value : 0;
-            const res = await fetch(`/api/sample?synth_wave=${wave}&octave_shift=${shift}`, { method: 'POST' });
-            if (!res.ok) throw new Error('Failed to analyze sample');
-            const data = await res.json();
-            displayResults(data);
-        } catch (err) {
-            console.error(err);
-            alert('Error running sample analysis: ' + err.message);
-        } finally {
-            hideLoading();
-        }
     });
 
     // -------------------------------------------------------------
