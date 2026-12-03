@@ -305,7 +305,22 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    synthWave.addEventListener('change', onOptionChanged);
+    const DEFAULT_OCTAVE_SHIFT = {
+        violin: '1',
+        flute: '2',
+        trumpet: '1',
+    };
+
+    if (DEFAULT_OCTAVE_SHIFT[synthWave.value] !== undefined) {
+        octaveShift.value = DEFAULT_OCTAVE_SHIFT[synthWave.value];
+    }
+
+    synthWave.addEventListener('change', () => {
+        if (DEFAULT_OCTAVE_SHIFT[synthWave.value] !== undefined) {
+            octaveShift.value = DEFAULT_OCTAVE_SHIFT[synthWave.value];
+        }
+        onOptionChanged();
+    });
     octaveShift.addEventListener('change', onOptionChanged);
 
     // -------------------------------------------------------------
