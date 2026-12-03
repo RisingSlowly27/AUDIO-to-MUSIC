@@ -268,7 +268,7 @@ try:
 
     class DDSPDataset(Dataset):
         """PyTorch Dataset loading preprocessed sharded chunks for DDSP training."""
-        def __init__(self, processed_dir: Union[str, Path], preload: bool = True):
+        def __init__(self, processed_dir: Union[str, Path]):
             self.root = Path(processed_dir)
             meta_path = self.root / "metadata.json"
             if not meta_path.exists():
@@ -279,11 +279,8 @@ try:
             self.shard_files = [self.root / s for s in self.metadata["shards"]]
             self.total_chunks = self.metadata["total_chunks"]
             self.shard_size = self.metadata["shard_size"]
-            self._shards_cache = {}
-
-            if preload:
-                for idx, sfile in enumerate(self.shard_files):
-                    self._shards_cache[idx] = torch.load(sfile, weights_only=False)
+            self._cached_shard_idx = -1
+            self._cached_shard_data = None
 
         def __len__(self) -> int:
             return self.total_chunks
@@ -292,16 +289,16 @@ try:
             shard_idx = index // self.shard_size
             local_idx = index % self.shard_size
 
-            if shard_idx not in self._shards_cache:
-                self._shards_cache[shard_idx] = torch.load(self.shard_files[shard_idx], weights_only=False)
+            if shard_idx != self._cached_shard_idx:
+                self._cached_shard_data = torch.load(self.shard_files[shard_idx], weights_only=False)
+                self._cached_shard_idx = shard_idx
 
-            shard_data = self._shards_cache[shard_idx]
             return {
-                "audio": shard_data["audio"][local_idx],
-                "f0_hz": shard_data["f0_hz"][local_idx],
-                "f0_norm": shard_data["f0_norm"][local_idx],
-                "loudness_db": shard_data["loudness_db"][local_idx],
-                "loudness_norm": shard_data["loudness_norm"][local_idx],
+                "audio": self._cached_shard_data["audio"][local_idx],
+                "f0_hz": self._cached_shard_data["f0_hz"][local_idx],
+                "f0_norm": self._cached_shard_data["f0_norm"][local_idx],
+                "loudness_db": self._cached_shard_data["loudness_db"][local_idx],
+                "loudness_norm": self._cached_shard_data["loudness_norm"][local_idx],
             }
 except Exception:
     class DDSPDataset:

@@ -153,6 +153,7 @@ def convert_voice_to_instrument(
             audio_length=audio_len,
         )
 
+    # Pure harmonic synthesis completely eliminates all background radio hiss/noise artifacts
     if harmonic_only:
         synth_audio = controls["harmonic_audio"][0].cpu().numpy()
     else:

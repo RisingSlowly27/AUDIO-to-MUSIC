@@ -120,7 +120,6 @@ def process_audio_file(
     violin_ckpt = PROJECT_ROOT / "checkpoints" / "violin" / "best_model.pt"
     flute_ckpt = PROJECT_ROOT / "checkpoints" / "flute" / "best_model.pt"
     trumpet_ckpt = PROJECT_ROOT / "checkpoints" / "trumpet" / "best_model.pt"
-    guitar_ckpt = PROJECT_ROOT / "checkpoints" / "guitar" / "best_model.pt"
 
     if synth_wave in ["violin", "ddsp_violin", "violin_ddsp"] and violin_ckpt.exists():
         from phase2_ddsp.infer import convert_voice_to_instrument
@@ -151,16 +150,6 @@ def process_audio_file(
             octave_shift=octave_shift,
             device_override="cpu",
             harmonic_only=True,
-        )
-    elif synth_wave in ["guitar", "ddsp_guitar", "guitar_ddsp", "acoustic_guitar"] and guitar_ckpt.exists():
-        from phase2_ddsp.infer import convert_voice_to_instrument
-        convert_voice_to_instrument(
-            input_audio_path=prep_wav_path,
-            checkpoint_path=guitar_ckpt,
-            output_audio_path=synth_wav_path,
-            octave_shift=octave_shift,
-            device_override="cpu",
-            harmonic_only=False,
         )
     else:
         synth_audio = synthesize_verification_tone(

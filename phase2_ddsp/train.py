@@ -14,14 +14,12 @@ import os
 import sys
 import time
 from pathlib import Path
-from typing import Optional
 
 # Add project root to path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
 import soundfile as sf
-import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
@@ -43,7 +41,6 @@ def train(
     gru_hidden: int = 512,
     num_workers: int = 0,
     device_override: str = "auto",
-    resume: Optional[str] = None,
 ):
     """Execute complete DDSP neural synthesizer training pipeline."""
     start_time = time.time()
@@ -112,29 +109,15 @@ def train(
     scheduler = torch.optim.lr_scheduler.ExponentialLR(optimizer, gamma=lr_decay)
 
     # Training state
-    start_epoch = 1
     best_loss = float("inf")
     history = []
-
-    if resume and Path(resume).exists():
-        ckpt = torch.load(resume, map_location=device, weights_only=False)
-        model.load_state_dict(ckpt["model_state"])
-        if "optimizer_state" in ckpt:
-            optimizer.load_state_dict(ckpt["optimizer_state"])
-        start_epoch = ckpt.get("epoch", 0) + 1
-        best_loss = ckpt.get("loss", float("inf"))
-        hist_file = save_path / "train_history.json"
-        if hist_file.exists():
-            with open(hist_file, "r", encoding="utf-8") as f:
-                history = json.load(f)
-        print(f"[*] Resumed checkpoint from {resume} at epoch {start_epoch} (best loss so far: {best_loss:.4f})")
 
     # 4. Training Loop
     print("-" * 70)
     print("Starting Training...")
     print("-" * 70)
 
-    for epoch in range(start_epoch, epochs + 1):
+    for epoch in range(1, epochs + 1):
         epoch_start = time.time()
         model.train()
         total_epoch_loss = 0.0
@@ -302,12 +285,6 @@ def main():
         default=0,
         help="DataLoader worker subprocesses (default: 0).",
     )
-    parser.add_argument(
-        "--resume",
-        type=str,
-        default=None,
-        help="Path to checkpoint to resume training from.",
-    )
 
     args = parser.parse_args()
 
@@ -321,7 +298,6 @@ def main():
             sample_every=args.sample_every,
             device_override=args.device,
             num_workers=args.num_workers,
-            resume=args.resume,
         )
     except Exception as e:
         print(f"\n[!] Training error: {e}", file=sys.stderr)
