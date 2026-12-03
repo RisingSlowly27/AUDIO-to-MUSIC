@@ -17,12 +17,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const synthWave = document.getElementById('synthWave');
     const octaveShift = document.getElementById('octaveShift');
-    const pitchRange = document.getElementById('pitchRange');
-    const silenceTrim = document.getElementById('silenceTrim');
 
     const regenBar = document.getElementById('regenBar');
     const regenInlineBtn = document.getElementById('regenInlineBtn');
-    const regenCardBtn = document.getElementById('regenCardBtn');
 
     let currentSessionId = null;
 
@@ -38,8 +35,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const metricNotes = document.getElementById('metricNotes');
     const metricVoicing = document.getElementById('metricVoicing');
     const metricFrames = document.getElementById('metricFrames');
-    const metricDuration = document.getElementById('metricDuration');
-    const metricOrigDur = document.getElementById('metricOrigDur');
 
     const plotImg = document.getElementById('plotImg');
     const downloadSynthWav = document.getElementById('downloadSynthWav');
@@ -193,22 +188,14 @@ document.addEventListener('DOMContentLoaded', () => {
         reader.onloadend = async () => {
             const base64Data = reader.result;
 
-            // Pitch range options
-            let fmin = 65.0, fmax = 1100.0;
-            if (pitchRange.value === 'male') {
-                fmin = 65.0; fmax = 500.0;
-            } else if (pitchRange.value === 'female') {
-                fmin = 130.0; fmax = 1100.0;
-            }
-
             const payload = {
                 audio_base64: base64Data,
                 filename: filename,
                 synth_wave: synthWave.value,
                 octave_shift: parseInt(octaveShift ? octaveShift.value : '0', 10),
-                fmin: fmin,
-                fmax: fmax,
-                top_db: parseFloat(silenceTrim.value),
+                fmin: 65.0,
+                fmax: 1100.0,
+                top_db: 30.0,
             };
 
             try {
@@ -249,9 +236,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         metricVoicing.textContent = `${m.voiced_percentage}%`;
         metricFrames.textContent = `${m.voiced_frames} of ${m.total_frames} frames`;
-
-        metricDuration.textContent = `${m.duration_sec} s`;
-        metricOrigDur.textContent = `Trimmed from ${m.original_duration_sec} s`;
 
         // Audio Players
         audioOrig.src = u.preprocessed_audio + `?t=${Date.now()}`;
@@ -298,20 +282,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const shiftText = octaveShift.options[octaveShift.selectedIndex].text;
         showLoading(`Re-synthesizing on same audio: ${waveName} (${shiftText})...`);
 
-        let fmin = 65.0, fmax = 1100.0;
-        if (pitchRange.value === 'male') {
-            fmin = 65.0; fmax = 500.0;
-        } else if (pitchRange.value === 'female') {
-            fmin = 130.0; fmax = 1100.0;
-        }
-
         const payload = {
             session_id: currentSessionId,
             synth_wave: synthWave.value,
             octave_shift: parseInt(octaveShift ? octaveShift.value : '0', 10),
-            fmin: fmin,
-            fmax: fmax,
-            top_db: parseFloat(silenceTrim.value),
+            fmin: 65.0,
+            fmax: 1100.0,
+            top_db: 30.0,
         };
 
         try {
@@ -337,25 +314,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (regenInlineBtn) regenInlineBtn.addEventListener('click', handleRegenerate);
-    if (regenCardBtn) regenCardBtn.addEventListener('click', handleRegenerate);
 
     // Visual pulse effect when options change
     function onOptionChanged() {
         if (currentSessionId && regenBar) {
             regenBar.style.display = 'flex';
             if (regenInlineBtn) regenInlineBtn.style.boxShadow = '0 0 15px #ec4899';
-            if (regenCardBtn) regenCardBtn.style.boxShadow = '0 0 15px #ec4899';
             setTimeout(() => {
                 if (regenInlineBtn) regenInlineBtn.style.boxShadow = 'none';
-                if (regenCardBtn) regenCardBtn.style.boxShadow = 'none';
             }, 1200);
         }
     }
 
     synthWave.addEventListener('change', onOptionChanged);
     octaveShift.addEventListener('change', onOptionChanged);
-    pitchRange.addEventListener('change', onOptionChanged);
-    silenceTrim.addEventListener('change', onOptionChanged);
 
     // -------------------------------------------------------------
     // Synchronized Audio Playback

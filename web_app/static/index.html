@@ -75,24 +75,6 @@
                         <option value="2">+2 Octaves (Very High / Soprano)</option>
                     </select>
                 </div>
-
-                <div class="option-group">
-                    <label for="pitchRange">Vocal Pitch Preset</label>
-                    <select id="pitchRange">
-                        <option value="all" selected>Full Vocal (65 Hz - 1100 Hz / C2 - C6)</option>
-                        <option value="male">Low / Male (65 Hz - 500 Hz / C2 - B4)</option>
-                        <option value="female">High / Female (130 Hz - 1100 Hz / C3 - C6)</option>
-                    </select>
-                </div>
-
-                <div class="option-group">
-                    <label for="silenceTrim">Silence Trim Sensitivity</label>
-                    <select id="silenceTrim">
-                        <option value="30" selected>Normal (30 dB below peak)</option>
-                        <option value="20">Strict (20 dB below peak)</option>
-                        <option value="40">Permissive (40 dB below peak)</option>
-                    </select>
-                </div>
             </div>
 
             <!-- Inline Quick Re-generate button (shown after first recording) -->
@@ -114,14 +96,9 @@
 
         <!-- Results Card -->
         <div id="resultsCard" class="card results-container">
-            <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
-                <div class="card-title" style="margin: 0;">
-                    <span>🎧</span>
-                    <span>Auditory Verification Studio</span>
-                </div>
-                <button id="regenCardBtn" class="action-btn" style="background: linear-gradient(135deg, #8b5cf6, #ec4899); border: none; font-weight: 700; color: white; padding: 9px 18px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px;" title="Re-run synthesis with your new Octave Shift or Instrument">
-                    <span>⚡</span> Re-Generate on Same Audio
-                </button>
+            <div class="card-title" style="margin-bottom: 15px;">
+                <span>🎧</span>
+                <span>Auditory Verification Studio</span>
             </div>
 
             <!-- Side-by-Side Audio Players -->
@@ -170,18 +147,6 @@
                     <div id="metricVoicing" class="metric-val">-</div>
                     <div id="metricFrames" class="metric-sub">-</div>
                 </div>
-
-                <div class="metric-card">
-                    <div class="metric-label">Trimmed Duration</div>
-                    <div id="metricDuration" class="metric-val">-</div>
-                    <div id="metricOrigDur" class="metric-sub">-</div>
-                </div>
-
-                <div class="metric-card">
-                    <div class="metric-label">Time Resolution</div>
-                    <div class="metric-val">10 ms</div>
-                    <div class="metric-sub">100 frames / sec</div>
-                </div>
             </div>
 
             <!-- Visualization Dashboard Plot -->
@@ -215,7 +180,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="/static/recorder.js?v=2.6"></script>
-    <script src="/static/app.js?v=2.6"></script>
+    <script src="/static/recorder.js?v=2.7"></script>
+    <script src="/static/app.js?v=2.7"></script>
 </body>
 </html>
