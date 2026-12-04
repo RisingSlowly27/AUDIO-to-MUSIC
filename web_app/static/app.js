@@ -22,6 +22,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let currentSessionId = null;
 
+    // Replace this placeholder with your live Render URL after Step 1 on Render
+    const RENDER_BACKEND_URL = 'https://audio-to-music-api.onrender.com';
+    const isLocalOrRender =
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1' ||
+        window.location.hostname.endsWith('.onrender.com');
+    const API_BASE = isLocalOrRender ? '' : RENDER_BACKEND_URL.replace(/\/+$/, '');
+    const apiUrl = (path) => `${API_BASE}${path}`;
+
     const spinnerBox = document.getElementById('spinnerBox');
     const spinnerText = document.getElementById('spinnerText');
     const resultsCard = document.getElementById('resultsCard');
@@ -171,7 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
             };
 
             try {
-                const response = await fetch('/api/analyze', {
+                const response = await fetch(apiUrl('/api/analyze'), {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload),
@@ -210,11 +219,11 @@ document.addEventListener('DOMContentLoaded', () => {
         metricFrames.textContent = `${m.voiced_frames} of ${m.total_frames} frames`;
 
         // Audio Players
-        audioOrig.src = u.preprocessed_audio + `?t=${Date.now()}`;
-        audioSynth.src = u.synth_audio + `?t=${Date.now()}`;
+        audioOrig.src = apiUrl(`${u.preprocessed_audio}?t=${Date.now()}`);
+        audioSynth.src = apiUrl(`${u.synth_audio}?t=${Date.now()}`);
 
         // Plot
-        plotImg.src = u.plot_image + `?t=${Date.now()}`;
+        plotImg.src = apiUrl(`${u.plot_image}?t=${Date.now()}`);
 
         // Save current session for instant re-generation
         currentSessionId = data.session_id;
@@ -248,7 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         try {
-            const response = await fetch('/api/regenerate', {
+            const response = await fetch(apiUrl('/api/regenerate'), {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
